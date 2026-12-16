@@ -1,0 +1,76 @@
+DATASET SUMMARY (raw, before cleaning)
+============================================================
+Rows (transaction lines): 51,290
+Columns: 24
+Unique orders: 25,035
+Unique customers: 1,590
+Unique Product IDs: 10,292
+Product IDs that map to more than one Product Name: 457
+Date range: 2011-01-01 to 2014-12-31
+Total sales: 12,642,501.91
+Total profit: 1,467,457.29
+Loss-making lines (Profit < 0): 12,544
+Fully duplicated rows: 0
+
+Missing values per column:
+Row ID                0
+Order ID              0
+Order Date            0
+Ship Date             0
+Ship Mode             0
+Customer ID           0
+Customer Name         0
+Segment               0
+City                  0
+State                 0
+Country               0
+Postal Code       41296
+Market                0
+Region                0
+Product ID            0
+Category              0
+Sub-Category          0
+Product Name          0
+Sales                 0
+Quantity              0
+Discount              0
+Profit                0
+Shipping Cost         0
+Order Priority        0
+
+Data types:
+Row ID              int64
+Order ID              str
+Order Date            str
+Ship Date             str
+Ship Mode             str
+Customer ID           str
+Customer Name         str
+Segment               str
+City                  str
+State                 str
+Country               str
+Postal Code       float64
+Market                str
+Region                str
+Product ID            str
+Category              str
+Sub-Category          str
+Product Name          str
+Sales             float64
+Quantity            int64
+Discount          float64
+Profit            float64
+Shipping Cost     float64
+Order Priority        str
+
+Numeric summary:
+       Quantity     Sales  Discount    Profit
+count  51290.00  51290.00  51290.00  51290.00
+mean       3.48    246.49      0.14     28.61
+std        2.28    487.57      0.21    174.34
+min        1.00      0.44      0.00  -6599.98
+25%        2.00     30.76      0.00      0.00
+50%        3.00     85.05      0.00      9.24
+75%        5.00    251.05      0.20     36.81
+max       14.00  22638.48      0.85   8399.98

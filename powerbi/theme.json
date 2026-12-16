@@ -1,0 +1,7 @@
+{
+  "name": "Small Business Sales Analytics",
+  "dataColors": ["#2a6f97", "#2a9d8f", "#e63946", "#f4a261", "#6c757d", "#8ab17d", "#457b9d", "#e9c46a"],
+  "background": "#FFFFFF",
+  "foreground": "#252423",
+  "tableAccent": "#1F4E79"
+}

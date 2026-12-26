@@ -10,8 +10,8 @@
 ## Licence / usage
 Check the **License** shown on the Kaggle dataset page on the day you download it and copy it here:
 
-- License shown on Kaggle: `________` (fill in)
-- Date downloaded: `________` (fill in)
+- License shown on Kaggle: Open Database Contents License (DbCL) v1.0 ('http://opendatacommons.org')
+- Date downloaded: 10-10-2026
 
 This is a widely used sample/teaching dataset, not a company's confidential data. Cite Kaggle and the
 dataset page in your report and README, and do not claim the data is your own.

@@ -124,8 +124,9 @@ General steps: **Insert > New page**, double-click the page tab to rename it. Fo
 area of the canvas, pick the visual type in the **Visualizations** pane, then drag the fields into the field
 wells. Give every visual a title (**Format visual > General > Title**).
 
-> **Time axis tip:** when you drag `DimDate[month_start]` into an axis, click the small arrow next to it and
-> choose `month_start` itself (not *Date Hierarchy*). Then the line chart shows one point per month.
+> **Time axis tip (important):** when you drag a date field into an axis (`DimDate[month_start]`, `Forecast[month]`,
+> `TestPredictions[month]`), click the small arrow next to it and choose the field itself, for example `month`
+> (not *Date Hierarchy*). If the axis says *Year*, the chart adds up whole years and shows only one point per year.
 
 ### Page 1: Executive Overview
 
@@ -148,7 +149,7 @@ wells. Give every visual a title (**Format visual > General > Title**).
 | Monthly sales trend | Line chart | X `DimDate[month_start]`; Y `Total Sales` |
 | Yearly sales | Column chart | X `DimDate[year]`; Y `Total Sales`, tooltip `Sales YoY %` |
 | Category and sub-category sales | Bar chart with drill | Y `DimProduct[category]` then `DimProduct[sub_category]`; X `Total Sales` |
-| Top products | Bar chart | Y `DimProduct[product_name]`; X `Total Sales`; Filters pane: **Top N**, show Top 10 by `Total Sales` |
+| Top products | Bar chart | Y `DimProduct[product_key]`; X `Total Sales`; Filters pane: **Top N**, show Top 10 by `Total Sales`. Use `product_key` (not `product_name`) so the ranking matches the EDA report |
 | Sales by customer segment | Column chart | X `DimCustomer[dataset_segment]`; Y `Total Sales` |
 
 Slicer style: select the slicer > **Format visual > Slicer settings > Style** (Dropdown or Tile).
@@ -163,12 +164,15 @@ Slicer style: select the slicer > **Format visual > Slicer settings > Style** (D
 | Profit by Region | Bar chart | Y `DimRegion[region]`; X `Total Profit` |
 | Discount versus Profit | Column chart | X `FactSales[Discount Band]`; Y `Profit Margin` |
 | Discount versus Profit (detail) | Scatter chart | X `Average Discount`; Y `Profit Margin`; Details `DimProduct[sub_category]`; Size `Total Sales` |
-| Loss-making products | Table | Columns `DimProduct[product_name]`, `Total Sales`, `Total Profit`, `Average Discount`, `Order Lines` |
+| Loss-making products | Table | Columns `DimProduct[product_key]`, `Total Sales`, `Total Profit`, `Average Discount`, `Order Lines` |
 
 For the **Loss-making products** table: in the **Filters** pane drag `Total Profit` to *Filters on this visual*,
-choose **Advanced filtering > is less than > 0**; then also filter `DimProduct[product_name]` as **Top N >
+choose **Advanced filtering > is less than > 0**; then also filter `DimProduct[product_key]` as **Top N >
 Bottom 10 > By value `Total Profit`**. Many of these products have only a few order lines, so add `Order Lines`
 as a column to show this.
+
+Use `product_key` (not `product_name`): several product IDs share one name, so a name-based table adds different
+products together and will not match the pipeline's loss-making product list.
 
 Add a text box: *"Discount and profit move together here, but this does not prove that discounts cause losses."*
 
@@ -195,8 +199,8 @@ In the cluster table, select the `_pct` columns > **Column tools > Format > Cust
 |---|---|---|
 | Historical, test and future sales | Line chart | X `Forecast[month]`; Y `Actual Sales (Forecast Table)`, `Test Prediction`, `Future Forecast`, `Forecast Lower`, `Forecast Upper` |
 | Test period: actual vs predicted | Line chart | X `TestPredictions[month]`; Y `Test Actual`, `Test Random Forest`, `Test Linear Regression`, `Test Seasonal Naive` |
-| Forecast table | Table | `Forecast[month]`, `Forecast[sales]`, `Forecast[rough_lower]`, `Forecast[rough_upper]`; visual filter `Forecast[record_type]` = **Future forecast** |
-| Model evaluation metrics | Table | all columns of `ModelMetrics` |
+| Forecast table | Table | `Forecast[month]`, `Forecast[sales]`, `Forecast[rough_lower]`, `Forecast[rough_upper]`; visual filter `Forecast[record_type]` = **Future forecast**. Do not add `Forecast[model]`, or the rows collapse into one total. |
+| Model evaluation metrics | Table | `ModelMetrics[model]`, `[RMSE]`, `[MAE]`, `[R2]`, `[MAPE_pct]`; turn **Totals off** (Format visual > Totals) and make the visual tall enough to show all 4 models |
 | Key metrics | Cards | `RF RMSE`, `RF MAE`, `RF R2`, `RF MAPE %` |
 
 Do **not** add the Year, Category or Region slicers to this page (they do not filter the forecast tables).
@@ -218,11 +222,16 @@ test RMSE. With only 48 months of history and 12 test months, treat the forecast
    axis titles (for example "Sales (USD)"). Dollar amounts use the measure formats from `dax_measures.md`.
 5. **Alt text:** **Format visual > General > Alt text** (good practice for accessibility).
 6. **Check interactions:** click a bar in one visual and make sure the others filter as expected.
+7. **Friendly titles:** replace automatic titles such as *Total Sales by month_start* with plain names such as
+   *Monthly Sales Trend*. Rename table columns with "Sum of" in front (right-click the field in the visual's well > Rename for this visual).
+8. **Tables:** switch **Totals off** for tables where a total makes no sense (cluster numbers, model metrics).
+   Select `cluster` and `kmeans_cluster` > **Column tools > Summarization > Don't summarize**.
+9. **Line charts over categories:** turn off **Smooth** (Format visual > Lines) so a line between clusters is not drawn as a curve.
 
 ## Step 11. Save and screenshots
 
 1. **File > Save as**, name it `Small_Business_Sales_Dashboard.pbix`, save in the `powerbi` folder.
-2. **Screenshots:** open each page, press **Windows + Shift + S**, drag over the report, and save in `docs/images/`:
+2. **Screenshots:** first clear every slicer (click the eraser icon), so the page shows all the data. Then open each page, press **Windows + Shift + S**, drag over the report, and save in `docs/images/`:
    `dashboard_page1_executive_overview.png`, `dashboard_page2_sales_analysis.png`,
    `dashboard_page3_profitability.png`, `dashboard_page4_customer_analytics.png`,
    `dashboard_page5_forecast.png`. (Or **File > Export > Export to PDF** for a full PDF.)
@@ -248,3 +257,5 @@ test RMSE. With only 48 months of history and 12 test months, treat the forecast
 | CSV loads with one column | Wrong delimiter or encoding | In the import dialog set Delimiter = Comma, File origin = 65001 UTF-8 |
 | Report is slow | Large visuals | Use Top N filters on product and city charts |
 | Auto date hierarchy still appears | Auto date/time still on | Repeat Step 3 and reload |
+| Forecast chart shows only one or two points | The axis uses *Year* from the date hierarchy | Click the arrow next to the axis field and pick `month` itself |
+| Loss-making products differ from `eda_low_profit_products.csv` | Table grouped by `product_name` instead of `product_key` | Use `DimProduct[product_key]` |
